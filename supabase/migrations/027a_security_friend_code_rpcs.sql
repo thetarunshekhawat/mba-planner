@@ -1,36 +1,12 @@
 -- ============================================================
--- Security hardening 2/5 — profiles.friend_code is owner-only
+-- Security hardening 2a/5 — friend_code RPCs (safe to run BEFORE the new client)
 -- ============================================================
--- A friend code is a bearer token: whoever has it can add you as a friend and then
--- read your plan. It used to ride along in every profiles read. Now:
---
---   * `authenticated` has column-level SELECT on every profiles column EXCEPT
---     friend_code, so no profiles read (cohort, friend, or admin) can return it.
---     `select *` on profiles therefore fails for signed-in clients; select named
---     columns (lib/profileColumns.ts).
---   * The owner reads their own code through get_my_friend_code().
---   * add_friend_by_code() and regenerate_friend_code() are SECURITY DEFINER and
---     are unaffected. The service role is unaffected.
---
--- The grant list is computed from the live columns when this runs. A column added
--- to profiles later is NOT readable by `authenticated` until it is granted:
---   GRANT SELECT (new_col) ON public.profiles TO authenticated;
+-- Adds get_my_friend_code() and teaches add_friend_by_code() to report
+-- 'already_friends'. Both are additive: the previous client never calls the new RPC
+-- and already checks for existing friends itself before calling add_friend_by_code.
+-- The column-level revoke on profiles.friend_code is in 027b, which must wait until
+-- the new client is live. Idempotent (CREATE OR REPLACE).
 -- ============================================================
-
-DO $$
-DECLARE
-  cols text;
-BEGIN
-  SELECT string_agg(quote_ident(column_name), ', ' ORDER BY ordinal_position)
-    INTO cols
-    FROM information_schema.columns
-   WHERE table_schema = 'public'
-     AND table_name   = 'profiles'
-     AND column_name <> 'friend_code';
-
-  REVOKE SELECT ON public.profiles FROM anon, authenticated;
-  EXECUTE format('GRANT SELECT (%s) ON public.profiles TO authenticated', cols);
-END $$;
 
 -- ── Owner reads their own code ──────────────────────────────
 CREATE OR REPLACE FUNCTION public.get_my_friend_code()

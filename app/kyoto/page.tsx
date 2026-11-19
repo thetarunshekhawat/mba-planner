@@ -23,6 +23,7 @@ import { ALL_COURSES } from '@/data/courses';
 import type { Course, SpecId, Profile } from '@/types';
 import { useRouter } from 'next/navigation';
 import { isAdminEmail } from '@/lib/admin';
+import { PROFILE_COLUMNS } from '@/lib/profileColumns';
 
 type ViewMode = 'plan' | 'schedule';
 
@@ -74,11 +75,11 @@ export default function KyotoPage() {
 
       supabase
         .from('profiles')
-        .select('*')
+        .select(PROFILE_COLUMNS)
         .eq('id', user.id)
         .single()
         .then(({ data }) => {
-          if (data) setProfile(data as Profile);
+          if (data) setProfile(data as unknown as Profile);
         });
     });
   }, []);

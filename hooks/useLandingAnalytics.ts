@@ -2,19 +2,34 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 
-const BASE = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1/landing_sessions';
+const URL_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL + '/rest/v1';
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-function dbFetch(filter: string, method: 'POST' | 'PATCH', body: object) {
-  fetch(`${BASE}${filter}`, {
-    method,
-    headers: {
-      apikey: ANON,
-      Authorization: 'Bearer ' + ANON,
-      'Content-Type': 'application/json',
-      Prefer: 'return=minimal',
-    },
+const HEADERS = {
+  apikey: ANON,
+  Authorization: 'Bearer ' + ANON,
+  'Content-Type': 'application/json',
+  Prefer: 'return=minimal',
+};
+
+function insertRow(body: object) {
+  fetch(`${URL_BASE}/landing_sessions`, {
+    method: 'POST',
+    headers: HEADERS,
     body: JSON.stringify(body),
+  }).catch(() => {});
+}
+
+// Updates go through update_landing_session() (migration 029): the row id AND the
+// tab's anon_id must match, and only the funnel columns can be set.
+function updateRow(rowId: string, fields: object, keepalive = false) {
+  const anonId = sessionStorage.getItem('landing_anon_id');
+  if (!anonId) return;
+  fetch(`${URL_BASE}/rpc/update_landing_session`, {
+    method: 'POST',
+    headers: HEADERS,
+    body: JSON.stringify({ p_id: rowId, p_anon_id: anonId, ...fields }),
+    keepalive,
   }).catch(() => {});
 }
 
@@ -55,24 +70,14 @@ export function useLandingAnalytics() {
     // Only INSERT if this is a genuinely new session — existing row ID means
     // the row already landed in the DB (same tab reload, React StrictMode 2nd run).
     if (!existingRowId) {
-      dbFetch('', 'POST', { id: rowId, anon_id: anonId, device_type: deviceType, browser });
+      insertRow({ id: rowId, anon_id: anonId, device_type: deviceType, browser });
     }
 
     function handlePageHide() {
       if (loginSucceededRef.current) return;
       const id = rowIdRef.current;
       if (!id) return;
-      fetch(`${BASE}?id=eq.${id}`, {
-        method: 'PATCH',
-        headers: {
-          apikey: ANON,
-          Authorization: 'Bearer ' + ANON,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal',
-        },
-        body: JSON.stringify({ abandoned: true, ring_interaction_ms: ringInteractionMsRef.current }),
-        keepalive: true,
-      }).catch(() => {});
+      updateRow(id, { p_abandoned: true, p_ring_interaction_ms: ringInteractionMsRef.current }, true);
     }
 
     window.addEventListener('pagehide', handlePageHide);
@@ -84,7 +89,7 @@ export function useLandingAnalytics() {
     hasTrackedFirstTouchRef.current = true;
     const id = rowIdRef.current;
     if (!id) return;
-    dbFetch(`?id=eq.${id}`, 'PATCH', { first_ring_interaction_at: new Date().toISOString() });
+    updateRow(id, { p_first_ring_interaction_at: new Date().toISOString() });
   }, []);
 
   const trackDragState = useCallback((dragging: boolean) => {
@@ -95,7 +100,7 @@ export function useLandingAnalytics() {
       dragStartTimeRef.current = null;
       const id = rowIdRef.current;
       if (id) {
-        dbFetch(`?id=eq.${id}`, 'PATCH', { ring_interaction_ms: ringInteractionMsRef.current });
+        updateRow(id, { p_ring_interaction_ms: ringInteractionMsRef.current });
       }
     }
   }, []);
@@ -103,17 +108,17 @@ export function useLandingAnalytics() {
   const trackLoginAttempted = useCallback(() => {
     const id = rowIdRef.current;
     if (!id) return;
-    dbFetch(`?id=eq.${id}`, 'PATCH', { login_attempted: true });
+    updateRow(id, { p_login_attempted: true });
   }, []);
 
   const linkToUser = useCallback((userId: string) => {
     loginSucceededRef.current = true;
     const id = rowIdRef.current;
     if (!id) return;
-    dbFetch(`?id=eq.${id}`, 'PATCH', {
-      user_id: userId,
-      login_succeeded: true,
-      ring_interaction_ms: ringInteractionMsRef.current,
+    updateRow(id, {
+      p_user_id: userId,
+      p_login_succeeded: true,
+      p_ring_interaction_ms: ringInteractionMsRef.current,
     });
   }, []);
 

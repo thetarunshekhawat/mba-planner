@@ -116,15 +116,17 @@ export async function POST(request: Request) {
 
   const { data: profileRow } = await supabase
     .from('profiles')
-    .select('specializations, name, email, friend_code')
+    .select('specializations, name, email')
     .eq('id', user.id)
     .maybeSingle();
+  // friend_code is owner-only and not selectable from profiles (migration 027).
+  const { data: myFriendCode } = await supabase.rpc('get_my_friend_code');
   const specializations = ((profileRow?.specializations as SpecId[] | undefined) ?? []);
   const currentTerm = getCurrentTerm();
   const studentContext = {
     name: (profileRow?.name as string | undefined) ?? user.email ?? null,
     email: (profileRow?.email as string | undefined) ?? user.email ?? null,
-    friendCode: (profileRow?.friend_code as string | undefined) ?? null,
+    friendCode: typeof myFriendCode === 'string' ? myFriendCode : null,
     specializations,
     currentTerm,
     termCourses: getTermCourses(selectedIds, currentTerm),

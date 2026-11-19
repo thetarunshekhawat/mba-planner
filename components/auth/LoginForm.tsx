@@ -217,15 +217,10 @@ export function LoginForm() {
       return;
     }
 
-    // Case-insensitive exact match. Escape ilike wildcards (`_` is common in
-    // emails) and use limit(1) rather than maybeSingle(), so case-variant
-    // duplicate rows can't turn a whitelisted email into a rejection.
-    const pattern = email.trim().replace(/[\\%_]/g, (c) => `\\${c}`);
-    const { data: entries, error: lookupError } = await supabase
-      .from('cohort_whitelist')
-      .select('email')
-      .ilike('email', pattern)
-      .limit(1);
+    // is_whitelisted() is a case-insensitive exact match that returns only a
+    // boolean (migration 030); the whitelist table is not readable by anon.
+    const { data: isWhitelisted, error: lookupError } = await supabase
+      .rpc('is_whitelisted', { p_email: email.trim() });
 
     if (lookupError) {
       setStatus('error');
@@ -233,7 +228,7 @@ export function LoginForm() {
       return;
     }
 
-    if (!entries || entries.length === 0) {
+    if (isWhitelisted !== true) {
       setStatus('error');
       setErrorMsg('Email not in BITSoM MBA Co\'27 cohort list.');
       return;

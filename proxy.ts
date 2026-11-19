@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { isAdminEmail } from '@/lib/admin';
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -27,6 +28,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL('/', request.url));
   }
 
+  // /admin: server-side gate in front of the client redirect in app/admin/page.tsx.
+  // Signed out goes to the login page, a signed-in non-admin goes to the planner.
+  if (request.nextUrl.pathname === '/admin' || request.nextUrl.pathname.startsWith('/admin/')) {
+    if (!user) return NextResponse.redirect(new URL('/', request.url));
+    if (!isAdminEmail(user.email)) return NextResponse.redirect(new URL('/planner', request.url));
+  }
+
   if (user && request.nextUrl.pathname === '/') {
     return NextResponse.redirect(new URL('/planner', request.url));
   }
@@ -35,5 +43,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/planner/:path*'],
+  matcher: ['/', '/planner/:path*', '/admin/:path*'],
 };

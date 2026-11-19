@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation';
 import { AskAiPanel } from './AskAiPanel';
 import { MetricsPanel } from './MetricsPanel';
 import { fetchAllRows } from '@/lib/alerts/paging';
+import { PROFILE_COLUMNS } from '@/lib/profileColumns';
 import { AlertsAdminPanel } from './AlertsAdminPanel';
 import { TourAnalytics } from './TourAnalytics';
 import { CHART_TOOLTIP_STYLE } from './chartTooltip';
@@ -526,7 +527,7 @@ export function AdminDashboard({
 
   useEffect(() => {
     Promise.all([
-      fetchAllRows<Profile>(() => supabase.from('profiles').select('*').order('id')),
+      fetchAllRows<Profile>(() => supabase.from('profiles').select(PROFILE_COLUMNS).order('id')),
       fetchAllRows<MemberSelection>(() =>
         supabase.from('course_selections').select('user_id, course_id').order('id')),
       supabase.from('cohort_whitelist').select('email, display_name'),

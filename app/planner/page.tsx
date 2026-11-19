@@ -31,6 +31,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 import { ALL_COURSES } from '@/data/courses';
 import { TERM_DATES, getCurrentTerm, getTermCourses } from '@/lib/terms';
 import { isAdminEmail } from '@/lib/admin';
+import { PROFILE_COLUMNS } from '@/lib/profileColumns';
 import { useAlerts } from '@/hooks/useAlerts';
 import { AlertsView } from '@/components/planner/AlertsView';
 import { useTour } from '@/hooks/useTour';
@@ -189,14 +190,19 @@ export default function PlannerPage() {
       if (!user) { router.replace('/'); return; }
       setUserId(user.id);
 
-      supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single()
-        .then(({ data }) => {
-          if (data) setProfile(data as Profile);
-        });
+      // friend_code is owner-only and not selectable from profiles (migration 027),
+      // so it comes from its own RPC.
+      Promise.all([
+        supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', user.id).single(),
+        supabase.rpc('get_my_friend_code'),
+      ]).then(([{ data }, { data: code }]) => {
+        if (data) {
+          setProfile({
+            ...(data as unknown as Profile),
+            ...(typeof code === 'string' && code ? { friend_code: code } : {}),
+          });
+        }
+      });
 
     });
   }, []);

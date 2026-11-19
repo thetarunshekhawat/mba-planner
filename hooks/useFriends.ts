@@ -40,7 +40,7 @@ export function useFriends(userId: string | null, readOnly = false) {
     const ids = edges.map(e => e.friend_id as string);
     const { data: profs } = await supabase
       .from('profiles')
-      .select('id, name, email, specializations, friend_code, avatar_url')
+      .select('id, name, email, specializations, avatar_url')
       .in('id', ids);
 
     const addedAtById = new Map(edges.map(e => [e.friend_id as string, e.created_at as string]));
@@ -49,7 +49,6 @@ export function useFriends(userId: string | null, readOnly = false) {
       name: (p.name as string) ?? '',
       email: (p.email as string) ?? '',
       specializations: (p.specializations as SpecId[]) ?? [],
-      friendCode: (p.friend_code as string) ?? undefined,
       addedAt: addedAtById.get(p.id as string) ?? '',
       avatarUrl: (p.avatar_url as string) ?? undefined,
     }));
@@ -66,10 +65,6 @@ export function useFriends(userId: string | null, readOnly = false) {
     const trimmed = code.trim();
     if (!trimmed) return { ok: false, reason: 'code_not_found' };
 
-    if (friends.some(f => f.friendCode && f.friendCode.toUpperCase() === trimmed.toUpperCase())) {
-      return { ok: false, reason: 'already_friends' };
-    }
-
     if (readOnly) return { ok: false, reason: 'demo_read_only' };
 
     const { data, error } = await supabase.rpc('add_friend_by_code', { p_code: trimmed });
@@ -77,6 +72,7 @@ export function useFriends(userId: string | null, readOnly = false) {
       const msg = error.message || '';
       if (msg.includes('code_not_found')) return { ok: false, reason: 'code_not_found' };
       if (msg.includes('self_add')) return { ok: false, reason: 'self_add' };
+      if (msg.includes('already_friends')) return { ok: false, reason: 'already_friends' };
       return { ok: false, reason: 'error' };
     }
 

@@ -5,15 +5,15 @@
 // Uses the OpenAI-compatible NVIDIA NIM endpoint. The key is read from a server-only
 // env var (NVIDIA_API_KEY) — it must NEVER be exposed to the client.
 
-// 120B Nemotron — comfortable overkill for course Q&A, 1M context, fast. Same NVIDIA
-// family as the 550B ultra, so the request/SSE shape below is identical.
-// Alternatives on the free tier: 'openai/gpt-oss-120b', 'nvidia/nemotron-3-ultra-550b-a55b'.
-export const CHAT_MODEL = 'nvidia/nemotron-3-super-120b-a12b';
+// 550B Nemotron ultra — replaces the 120B super (retired by NVIDIA, HTTP 410 since
+// 2026-10-03). Same NVIDIA family, so the request/SSE shape below is identical.
+// Alternative on the free tier: 'openai/gpt-oss-120b'.
+export const CHAT_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b';
 
 // Model used by the admin "Ask the database" assistant (text-to-SQL). Strong
 // instruction-following for SQL generation; reached through the same NVIDIA
 // OpenAI-compatible endpoint, so only the model id differs.
-export const ADMIN_MODEL = 'minimaxai/minimax-m3';
+export const ADMIN_MODEL = 'minimaxai/minimax-m3.1-flash';
 
 const BASE_URL = 'https://integrate.api.nvidia.com/v1';
 

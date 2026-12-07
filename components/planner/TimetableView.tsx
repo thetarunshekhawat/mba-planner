@@ -150,50 +150,24 @@ const SCHEDULE_BY_TERM: Record<number, TermSchedule> = {
     dateRange: 'Jan 4 – Apr 4, 2027',
     blocks: [
       { block: 27, weekNum: 1, dates: 'Jan 4 – Jan 10',  start: '2027-01-04', end: '2027-01-10' },
-      { block: 27, weekNum: 2, dates: 'Jan 11 – Jan 17', start: '2027-01-11', end: '2027-01-17',
-        banners: [
-          { label: 'End Block Exam — Advanced Corporate Finance · Sat Jan 16, 09:00–12:00', tone: 'exam' },
-          { label: 'End Block Exam — Pricing & Revenue Optimisation · Sat Jan 16, 13:30–15:30', tone: 'exam' },
-        ] },
+      { block: 27, weekNum: 2, dates: 'Jan 11 – Jan 17', start: '2027-01-11', end: '2027-01-17' },
       { block: 28, weekNum: 1, dates: 'Jan 18 – Jan 24', start: '2027-01-18', end: '2027-01-24' },
       { block: 28, weekNum: 2, dates: 'Jan 25 – Jan 31', start: '2027-01-25', end: '2027-01-31',
-        banners: [
-          { label: 'Holiday — Republic Day · Tue Jan 26, no classes', tone: 'break' },
-          { label: 'End Block Exam — New Product and Service Development · Sat Jan 30, 09:00–12:00', tone: 'exam' },
-          { label: 'End Block Exam — Forward Deployed Engineer (FDE) Management - II · Sat Jan 30, 17:30–20:30', tone: 'exam' },
-          { label: 'End Block Exam — Organisation Change Management · Sun Jan 31, 09:00–12:00', tone: 'exam' },
-        ] },
+        banners: [{ label: 'Holiday — Republic Day · Tue Jan 26, no classes', tone: 'break' }] },
       // Block 29 runs three weeks (Feb 1–21): Economics of Strategy (ECST) meets Sat/Sun
       // Feb 13–21 plus Tue/Thu evenings in the last week. Its week patterns count from the
       // week it starts (Feb 8), so Feb 8–14 reads as its week 1 and Feb 15–21 as its week 2
       // (same as lib/calendar.ts); weekLabel is the Block 29 week shown in the header.
       { block: 29, weekNum: 1, dates: 'Feb 1 – Feb 7',   start: '2027-02-01', end: '2027-02-07' },
       { block: 29, weekNum: 1, weekLabel: 2, dates: 'Feb 8 – Feb 14',  start: '2027-02-08', end: '2027-02-14' },
-      { block: 29, weekNum: 2, weekLabel: 3, dates: 'Feb 15 – Feb 21', start: '2027-02-15', end: '2027-02-21',
-        banners: [
-          { label: 'End Block Exam — Private Markets, Public Equities, and Hedge Funds · Mon Feb 15, 09:00–12:00', tone: 'exam' },
-        ] },
+      { block: 29, weekNum: 2, weekLabel: 3, dates: 'Feb 15 – Feb 21', start: '2027-02-15', end: '2027-02-21' },
       { block: 30, weekNum: 1, dates: 'Feb 22 – Feb 28', start: '2027-02-22', end: '2027-02-28' },
-      { block: 30, weekNum: 2, dates: 'Mar 1 – Mar 7',   start: '2027-03-01', end: '2027-03-07',
-        banners: [
-          { label: 'End Block Exam — Digital Transformation in the Age of Agentic AI · Sat Mar 6, 09:00–12:00', tone: 'exam' },
-          { label: 'End Block Exam — Game Theory for Strategic Decision Making · Sat Mar 6, 13:30–16:30', tone: 'exam' },
-          { label: 'End Block Exam — Fintech and Future of Finance · Sun Mar 7, 09:00–12:00', tone: 'exam' },
-        ] },
+      { block: 30, weekNum: 2, dates: 'Mar 1 – Mar 7',   start: '2027-03-01', end: '2027-03-07' },
       { block: 31, weekNum: 1, dates: 'Mar 8 – Mar 14',  start: '2027-03-08', end: '2027-03-14' },
-      { block: 31, weekNum: 2, dates: 'Mar 15 – Mar 21', start: '2027-03-15', end: '2027-03-21',
-        banners: [
-          { label: 'End Block Exam — Project Management · Sat Mar 20, 09:00–12:00', tone: 'exam' },
-          { label: 'End Block Exam — Routes to Market Strategies · Sat Mar 20, 13:30–16:30', tone: 'exam' },
-          { label: 'End Block Exam — First Principles of Consulting · Sun Mar 21, 09:00–12:00', tone: 'exam' },
-        ] },
+      { block: 31, weekNum: 2, dates: 'Mar 15 – Mar 21', start: '2027-03-15', end: '2027-03-21' },
       { block: 32, weekNum: 1, dates: 'Mar 22 – Mar 28', start: '2027-03-22', end: '2027-03-28',
         banners: [{ label: 'Holiday — Holi · Mon Mar 22, no classes', tone: 'break' }] },
-      { block: 32, weekNum: 2, dates: 'Mar 29 – Apr 4',  start: '2027-03-29', end: '2027-04-04',
-        banners: [
-          { label: 'End Block Exam — Digital & AI Marketing (DAIM) · Sat Apr 3, 09:00–12:00', tone: 'exam' },
-          { label: 'End Block Exam — ML Operations · Sat Apr 3, 13:30–16:30', tone: 'exam' },
-        ] },
+      { block: 32, weekNum: 2, dates: 'Mar 29 – Apr 4',  start: '2027-03-29', end: '2027-04-04' },
     ],
   },
 };

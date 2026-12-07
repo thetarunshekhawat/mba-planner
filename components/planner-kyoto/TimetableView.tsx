@@ -74,6 +74,43 @@ const BLOCKS_BY_TERM: Record<number, KyotoBlock[]> = {
       ] },
     { block: 26, dates: 'Dec 7 – 20',      start: '2026-12-07', end: '2026-12-20' },
   ],
+  6: [
+    { block: 27, dates: 'Jan 4 – 17',      start: '2027-01-04', end: '2027-01-17',
+      banners: [
+        { label: 'End Block Exam — Advanced Corporate Finance · Sat Jan 16, 09:00–12:00', tone: 'exam' },
+        { label: 'End Block Exam — Pricing & Revenue Optimisation · Sat Jan 16, 13:30–15:30', tone: 'exam' },
+      ] },
+    { block: 28, dates: 'Jan 18 – 31',     start: '2027-01-18', end: '2027-01-31',
+      banners: [
+        { label: 'Holiday — Republic Day · Tue Jan 26, no classes', tone: 'break' },
+        { label: 'End Block Exam — New Product and Service Development · Sat Jan 30, 09:00–12:00', tone: 'exam' },
+        { label: 'End Block Exam — Forward Deployed Engineer (FDE) Management - II · Sat Jan 30, 17:30–20:30', tone: 'exam' },
+        { label: 'End Block Exam — Organisation Change Management · Sun Jan 31, 09:00–12:00', tone: 'exam' },
+      ] },
+    // Block 29 runs three weeks (Economics of Strategy sits on Feb 13–21).
+    { block: 29, dates: 'Feb 1 – 21',      start: '2027-02-01', end: '2027-02-21',
+      banners: [
+        { label: 'End Block Exam — Private Markets, Public Equities, and Hedge Funds · Mon Feb 15, 09:00–12:00', tone: 'exam' },
+      ] },
+    { block: 30, dates: 'Feb 22 – Mar 7',  start: '2027-02-22', end: '2027-03-07',
+      banners: [
+        { label: 'End Block Exam — Digital Transformation in the Age of Agentic AI · Sat Mar 6, 09:00–12:00', tone: 'exam' },
+        { label: 'End Block Exam — Game Theory for Strategic Decision Making · Sat Mar 6, 13:30–16:30', tone: 'exam' },
+        { label: 'End Block Exam — Fintech and Future of Finance · Sun Mar 7, 09:00–12:00', tone: 'exam' },
+      ] },
+    { block: 31, dates: 'Mar 8 – 21',      start: '2027-03-08', end: '2027-03-21',
+      banners: [
+        { label: 'End Block Exam — Project Management · Sat Mar 20, 09:00–12:00', tone: 'exam' },
+        { label: 'End Block Exam — Routes to Market Strategies · Sat Mar 20, 13:30–16:30', tone: 'exam' },
+        { label: 'End Block Exam — First Principles of Consulting · Sun Mar 21, 09:00–12:00', tone: 'exam' },
+      ] },
+    { block: 32, dates: 'Mar 22 – Apr 4',  start: '2027-03-22', end: '2027-04-04',
+      banners: [
+        { label: 'Holiday — Holi · Mon Mar 22, no classes', tone: 'break' },
+        { label: 'End Block Exam — Digital & AI Marketing (DAIM) · Sat Apr 3, 09:00–12:00', tone: 'exam' },
+        { label: 'End Block Exam — ML Operations · Sat Apr 3, 13:30–16:30', tone: 'exam' },
+      ] },
+  ],
 };
 
 // Notices falling after a term's last teaching block. Term 4 closes on Sun Sep 27
@@ -95,6 +132,7 @@ const TRAILING_BY_TERM: Record<number, { label: string; tone: 'exam' | 'break' }
 const TERM_META: Record<number, { label: string; dateRange: string }> = {
   4: { label: 'Term 4', dateRange: 'Jun 29 – Sep 27, 2026' },
   5: { label: 'Term 5', dateRange: 'Sep 28 – Dec 27, 2026' },
+  6: { label: 'Term 6', dateRange: 'Jan 4 – Apr 4, 2027' },
 };
 
 function parseTs(iso: string) { return new Date(iso).getTime(); }
@@ -504,7 +542,7 @@ export function TimetableView({ selected, visibleIds, userSpecs, onCourseClick }
 
   const conflictCourses = allVisible.filter(c => conflictIds.has(c.id));
 
-  const coursesByTermId: Record<number, Course[]> = { 4: term4, 5: term5 };
+  const coursesByTermId: Record<number, Course[]> = { 4: term4, 5: term5, 6: term6 };
 
   function renderTerm(term: number) {
     const blocks = BLOCKS_BY_TERM[term];
@@ -588,10 +626,7 @@ export function TimetableView({ selected, visibleIds, userSpecs, onCourseClick }
       {renderTerm(4)}
       {renderTerm(5)}
 
-      <div data-schedule-term="6">
-        <TermDivider label="Term 6" dateRange="Jan – Apr 2027" />
-        <CourseWeekList courses={term6} visibleIds={visibleIds} userSpecs={userSpecs} onCourseClick={onCourseClick} />
-      </div>
+      {renderTerm(6)}
     </div>
   );
 }
